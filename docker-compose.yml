@@ -1,0 +1,22 @@
+services:
+  risk-service:
+    build:
+      context: ./services/risk-engine
+    ports:
+      - "50051:50051"
+
+  anomaly-service:
+    build:
+      context: ./services/anomaly-service
+    ports:
+      - "50052:50052"
+
+  orchestrator:
+    build:
+      context: .
+      dockerfile: services/orchestrator/src/Orchestrator.Api/Dockerfile
+    ports:
+      - "5001:5000"
+    environment:
+      RISK_SERVICE_URL: "http://risk-service:50051"
+      ANOMALY_SERVICE_URL: "http://anomaly-service:50052"

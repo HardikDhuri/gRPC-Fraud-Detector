@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+option csharp_namespace = "Orchestrator.Api.Protos";
+option go_package = "risk-engine/proto;fraudpb";
+
+package fraud;
+
+service FraudOrchestrator {
+  rpc EvaluateTransaction (TransactionRequest) returns (TransactionResponse);
+}
+
+service RiskService {
+  rpc GetRiskScore (TransactionRequest) returns (RiskResponse);
+}
+
+service AnomalyService {
+  rpc GetAnomalyScore (TransactionRequest) returns (AnomalyResponse);
+}
+
+message TransactionRequest {
+  string user_id = 1;
+  double amount = 2;
+  string currency = 3;
+  string country = 4;
+  string device_id = 5;
+}
+
+message RiskResponse {
+  int32 risk_score = 1;
+  repeated string triggered_rules = 2;
+}
+
+message AnomalyResponse {
+  int32 anomaly_score = 1;
+  string reason = 2;
+}
+
+enum Decision {
+  DECISION_UNSPECIFIED = 0;
+  APPROVE = 1;
+  REVIEW = 2;
+  BLOCK = 3;
+}
+
+message TransactionResponse {
+  int32 risk_score = 1;
+  int32 anomaly_score = 2;
+  int32 final_score = 3;
+  Decision decision = 4;
+}
